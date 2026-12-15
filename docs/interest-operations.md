@@ -48,6 +48,12 @@ simulab.kr의 한국어 금융 계산 서비스 이자랩 운영 편집자 겸 �
 - [AdSense 사이트 승인](https://support.google.com/adsense/answer/12170222?hl=ko)과 ads.txt 승인은 별도다. 12월 15일 사이트는 주의 필요, ads.txt는 승인됨. 구체적인 위반 항목은 화면에 표시되지 않았다. [게시자 정책](https://support.google.com/adsense/answer/9335564?hl=ko)과 [해당 지역 동의 요건](https://support.google.com/adsense/answer/13554116?hl=ko), 사이트 준비됨, 운영자 승인 확인 전 adsEnabled=false 유지. 이후 가이드 본문부터 검토하고 폼, 내역표, 저장·복사·내려받기 주변에 광고를 섞지 않는다.
 - 공개 빌드는 interest/ 및 scripts/build-site.mjs에서 정한 파일만 dist로 보낸다. 구서비스 파일은 배포하지 않는다. administrator, Supabase, 연락처, 홈 집계 로직과 게시자 ID는 기존 값을 사용한다.
 
+## 자동 점검과 회차별 편집
+
+[IjaLab daily checks](https://github.com/KDH-codex/simulab/actions/workflows/ijalab.yml)는 매일 한국시간 08:37에 실행되도록 설정했다. 계산·보안 테스트와 빌드에 이어 현재 main의 결과와 배포 응답을 비교한다. 월요일에는 원문 링크도 점검한다. 접속 제한과 시간 초과는 원문 삭제로 처리하지 않는다. GitHub의 [실행 조건](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)에 따라 지연될 수 있고 공개 저장소 활동이 60일간 없으면 정지될 수 있다. Actions의 Run workflow로도 재실행할 수 있다.
+
+조회 합계는 매일 같은 시각까지의 누계를 비교한다. 같은 시각의 차이는 하루 동안 추가된 홈 집계이고 방문자 개인 수나 검색 유입 수와 다르다. 이 작업은 읽기 전용이다. 사유를 검토해야 하는 검색어 분석, 콘텐츠 편집, 애드센스 신청은 상단의 운영 프롬프트로 구분한다.
+
 ## 디자인 자산
 
 내장 image_gen의 투명 배경 그림을 interest/public/rate.webp와 공유용 interest/public/share.jpg로 인코딩했다. 아래는 생성 프롬프트다. 로고는 자체 SVG다.

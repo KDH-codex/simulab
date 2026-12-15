@@ -1,0 +1,40 @@
+name: IjaLab daily checks
+on:
+  schedule:
+    # 08:37 Asia/Seoul. GitHub schedules run in UTC.
+    - cron: '37 23 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ijalab.yml'
+      - 'scripts/monitor-interest.mjs'
+permissions:
+  contents: read
+jobs:
+  public-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build && node scripts/check-public.mjs
+      - name: Verify production and external references
+        shell: bash
+        run: |
+          # A push starts the separate Workers build. Wait for published assets if needed.
+          for attempt in 1 2 3; do
+            if npm run monitor -- --match; then break; fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep 60
+          done
+          if [[ "$(date -u +%u)" == 7 || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            npm run monitor -- --sources
+          fi
