@@ -8,6 +8,7 @@ const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const port=Number(process.argv.find(arg=>arg.startsWith('--port='))?.split('=')[1]||4180);
 if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Invalid preview port');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.xml':'application/xml','.txt':'text/plain; charset=utf-8'};
+Object.assign(types,{'.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ico':'image/x-icon'});
 const weatherCache=new Map();
 const previewCache={async match(request){const v=weatherCache.get(request.url);if(v&&v.expires>Date.now())return v.response.clone();weatherCache.delete(request.url);},async put(request,response){const ttl=Number(response.headers.get('Cache-Control')?.match(/max-age=(\d+)/)?.[1]||3600);weatherCache.set(request.url,{response,expires:Date.now()+ttl*1000});}};
 http.createServer(async(req,res)=>{
@@ -23,5 +24,5 @@ http.createServer(async(req,res)=>{
  if(path.relative(root,filename).startsWith('..')||path.isAbsolute(path.relative(root,filename))){res.writeHead(403);res.end();return;}
  try{let body=await readFile(filename);if(path.extname(filename)==='.html')body=body.toString().replace('<head>','<head><script>window.SIMULAB_PREVIEW=true;window.SIMULAB_SUPABASE_CONFIG={url:location.origin+"/__offline",anonKey:"preview"};</script>');
  res.setHeader('Content-Type',types[path.extname(filename)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(body);
- }catch{res.writeHead(404);res.end('Not found in the public build.');}
+ }catch{res.writeHead(404,{'Content-Type':'text/html; charset=utf-8'});res.end(await readFile(path.join(root,'404.html')));}
 }).listen(port,'127.0.0.1',()=>console.log('SimuLab preview http://127.0.0.1:'+port+' (external storage disabled)'));

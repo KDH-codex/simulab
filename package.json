@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build-site.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/interest-*.test.mjs tests/admin-auth.test.mjs tests/database-security.test.mjs tests/home-visits.test.mjs tests/security-regressions.test.mjs",
+    "monitor": "node scripts/monitor-interest.mjs",
     "events:audit": "node scripts/audit-events.mjs",
     "events:collect": "node scripts/collect-event-candidates.mjs",
     "preview": "node scripts/preview.mjs --port=4180",
@@ -12,7 +13,7 @@
     "family:audit": "node scripts/audit-family-info.mjs",
     "family:blog": "node scripts/prepare-family-blog.mjs",
     "shopping:collect": "node scripts/collect-shopping-candidates.mjs",
-    "pretest": "node scripts/build-parenting-deals.mjs && node scripts/build-sales-page.mjs"
+    "test:archive": "node --test tests/*.test.mjs"
   },
   "engines": {
     "node": ">=22"

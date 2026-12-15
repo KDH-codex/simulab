@@ -1,0 +1,7 @@
+interest/**/*.js text eol=lf
+interest/**/*.css text eol=lf
+interest/**/*.mjs text eol=lf
+interest/**/*.webp binary
+interest/**/*.png binary
+interest/**/*.ico binary
+interest/**/*.jpg binary

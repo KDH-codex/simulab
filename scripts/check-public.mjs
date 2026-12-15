@@ -1,53 +1,67 @@
 import {readdir,readFile,stat} from 'node:fs/promises';
-import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import '../assets/js/site-settings.js';
-const {adsEnabled,adsenseClient}=globalThis.SIMULAB_SITE_SETTINGS;
-const root=fileURLToPath(new URL('../dist/',import.meta.url)),files=[];
-async function walk(dir){for(const e of await readdir(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())await walk(p);else files.push(p);}}await walk(root);
-const errors=[];let pages=0;
-const {ids:publishedIds}=await (await import('./publication.mjs')).publicationCatalog();
-const sitemap=await readFile(path.join(root,'sitemap.xml'),'utf8');
-const ads=await readFile(path.join(root,'ads.txt'),'utf8');
-if(!ads.split(/\r?\n/).includes('google.com, '+adsenseClient.slice(3)+', DIRECT, f08c47fec0942fa0'))errors.push('AdSense publisher ID does not match ads.txt');
-for(const file of files.filter(p=>p.endsWith('.html'))){
- const relative=path.relative(root,file).replaceAll('\\','/'),html=await readFile(file,'utf8');pages++;
- if(relative.startsWith('tools/')&&!relative.startsWith('tools/admin-dashboard/')){
-  const id=relative.split('/')[1],active=publishedIds.has(id);
-  if(active===/name="robots" content="noindex,follow"/.test(html))errors.push(relative+': publication index mismatch');
-  if(active!==sitemap.includes('https://simulab.kr/tools/'+id+'/</loc>'))errors.push(relative+': sitemap publication mismatch');
-  if((html.match(/<h1\b/gi)||[]).length!==1)errors.push(relative+': H1 count');
-  if((html.match(/rel=["']canonical["']/gi)||[]).length!==1)errors.push(relative+': canonical count');
-  if(/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:\.0)?[",\s]/i.test(html))errors.push(relative+': zoom disabled');
-  if((html.match(/id="tool-use-notice"/g)||[]).length!==1)errors.push(relative+': missing or repeated use notice');
-  if((html.match(/id="legal-disclaimer"/g)||[]).length!==1||!html.includes('data-notice-version="1"'))errors.push(relative+': missing static disclaimer');
-  if(/data-ad-state="pending"|광고 게재 준비 중/.test(html))errors.push(relative+': empty ad placeholder');
- }
- if(relative.startsWith('guides/')){
-  if((html.match(/<h1\b/gi)||[]).length!==1)errors.push(relative+': guide H1 count');
-  if((html.match(/rel=["']canonical["']/gi)||[]).length!==1)errors.push(relative+': guide canonical count');
-  const canonical=html.match(/rel="canonical" href="([^"]+)"/)?.[1];
-  if(!canonical||!sitemap.includes(canonical+'</loc>'))errors.push(relative+': guide missing from sitemap');
-  if(/noindex|광고 게재 준비 중/.test(html))errors.push(relative+': guide unexpectedly hidden or empty ad');
- }
- if(/data-ad-slot=["']auto["']/.test(html))errors.push(relative+': dummy ad unit ID');
- const adScripts=html.match(/<script\b[^>]*src=["']https:\/\/pagead2[^"']*/gi)||[];
- const adPage=/^(?:index\.html|events\/[^/]+\/index\.html)$/.test(relative);
- if(adScripts.length&&(adsEnabled!==true||!adPage||adScripts.length!==1||!adScripts[0].endsWith('?client='+adsenseClient)))errors.push(relative+': unexpected automatic ad script');
- if(relative==='index.html'&&adsEnabled===true&&adScripts.length!==1)errors.push('AdSense script missing from home');
- for(const [,raw] of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)){
-  if(raw.startsWith('#')||/^(mailto:|tel:|data:|javascript:)/.test(raw))continue;
-  const url=new URL(raw.replaceAll('&amp;','&'),'https://simulab.kr/'+relative);
-  if(url.host!=='simulab.kr')continue;
-  let target=path.resolve(root,'.'+decodeURIComponent(url.pathname));
-  if(url.pathname.endsWith('/'))target=path.join(target,'index.html');
-  else if(!path.extname(target))target+='.html';
-  try{const s=await stat(target);if(!s.isFile())throw new Error();}catch{errors.push(relative+': missing '+raw);}
- }
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {origin,pages} from '../interest/pages.mjs';
+import {guides} from '../interest/guides.mjs';
+
+const root=fileURLToPath(new URL('../dist/',import.meta.url));
+const read=file=>readFile(path.join(root,file),'utf8');
+const fileFor=route=>route.endsWith('/')?route+'index.html':path.extname(route)?route:route+'.html';
+const files=(await readdir(root,{recursive:true,withFileTypes:true})).filter(ent=>ent.isFile()).map(ent=>path.relative(root,path.join(ent.parentPath,ent.name)).replaceAll('\\','/'));
+const parse=async file=>new JSDOM(await read(file),{contentType:'application/xml'}).window.document;
+const map=await parse('sitemap.xml'),rss=await parse('rss.xml');
+const urls=[...map.querySelectorAll('loc')].map(el=>el.textContent);
+assert.deepEqual(urls,pages.filter(p=>!p.hidden).map(p=>origin+p.path));
+assert.equal(new Set(urls).size,urls.length);
+assert.equal(rss.querySelectorAll('item').length,guides.length);
+for(const row of rss.querySelectorAll('item')){
+  assert.ok(urls.includes(row.querySelector('link').textContent));
+  assert.ok(row.querySelector('description').textContent.length>600);
 }
-const withdrawn=await readFile(path.join(root,'tools/game-tetris/index.html'),'utf8');
-if(!/name="robots" content="noindex,follow"/.test(withdrawn)||/<canvas\b|src=["']\.\/app\.js/i.test(withdrawn))errors.push('Withdrawn block game still executable or indexable');
-if(files.some(p=>/tools[\\/]game-tetris[\\/](?:app|logic)\.js$/.test(p)))errors.push('Withdrawn game scripts in public output');
-if(files.some(p=>/\.(?:md|sql|mjs)$/.test(p)))errors.push('Internal development file in public output');
-if(errors.length){console.error([...new Set(errors)].join('\n'));process.exit(1);}
-console.log('Public output checked: '+pages+' HTML files, local asset links, canonical, zoom and internal-file exclusion.');
+const {adsenseClient,adsEnabled}=globalThis.SIMULAB_SITE_SETTINGS;
+assert.ok((await read('ads.txt')).trim().split(/\r?\n/).includes('google.com, '+adsenseClient.slice(3)+', DIRECT, f08c47fec0942fa0'));
+assert.ok((await read('robots.txt')).includes('Sitemap: '+origin+'/sitemap.xml'));
+const verification=files.find(name=>/^naver[a-f0-9]+\.html$/.test(name));
+assert.equal((await read(verification)).trim(),'naver-site-verification: '+verification);
+const expectedHTML=new Set([...pages.map(p=>fileFor(p.path).slice(1)),verification,'admin/index.html','tools/admin-dashboard/index.html']);
+const banned=/^(?:events|region|calendar|sales|curation|map|debates|library|feeds|data|docs|tests|scripts|supabase|archive|scratch|tools\/(?!admin-dashboard\/))\/?|(?:\.env|\.backup\.|\.(md|mjs|sql|map)$)/i;
+for(const file of files){
+  assert.ok(!banned.test(file),'Unexpected file '+file);
+  if(file.endsWith('.html'))assert.ok(expectedHTML.has(file),'Unexpected HTML '+file);
+}
+const titles=new Set(),descriptions=new Set(),linked=new Set(['/']);
+for(const p of pages){
+  const html=await read(fileFor(p.path));
+  const dom=new JSDOM(html,{url:origin+p.path});
+  const doc=dom.window.document;
+  assert.equal(doc.querySelectorAll('h1').length,1,p.path);
+  assert.ok(!/이번주 축제|이사노트|광고 게재 준비 중|NaN|undefined|Infinity|user-scalable=no/.test(html),p.path);
+  assert.equal(doc.querySelector('meta[name="google-adsense-account"]').content,adsenseClient);
+  assert.equal(doc.querySelector('meta[name="naver-site-verification"]').content,'1b81691131895febb71347b5ec654887d1660bec');
+  assert.equal(doc.querySelectorAll('script[src*="pagead2"]').length,p.article&&adsEnabled?1:0);
+  assert.equal(doc.querySelectorAll('link[rel=canonical]').length,p.hidden?0:1,p.path);
+  if(p.hidden)assert.match(doc.querySelector('meta[name=robots]').content,/noindex/);
+  else{
+    assert.equal(doc.querySelector('link[rel=canonical]').href,origin+p.path);
+    assert.ok(!html.includes('noindex'),p.path);
+    const graph=JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+    assert.equal(graph[0].url,origin+p.path);
+    const desc=doc.querySelector('meta[name=description]').content;
+    assert.ok(!titles.has(doc.title)&&!descriptions.has(desc)&&desc.length>12,p.path);
+    titles.add(doc.title);descriptions.add(desc);
+  }
+  for(const node of doc.querySelectorAll('[href],[src],meta[property="og:image"]')){
+    const target=new URL(node.href||node.src||node.content,origin+p.path);
+    if(target.origin!==origin){assert.ok(['https:','mailto:'].includes(target.protocol));continue}
+    assert.ok(files.includes(fileFor(target.pathname).slice(1)),p.path+' broken '+target.href);
+    if(node.tagName==='A'&&!p.hidden)linked.add(target.pathname);
+  }
+  dom.window.close();
+}
+for(const url of urls)assert.ok(linked.has(new URL(url).pathname),'Orphan '+url);
+for(const [,src] of (await read('lab/font.css')).matchAll(/url\(([^)]+)\)/g))assert.ok(files.includes(src.slice(1)),src);
+for(const icon of JSON.parse(await read('manifest.json')).icons)assert.ok((await stat(path.join(root,icon.src))).isFile());
+for(const file of ['admin/index.html','tools/admin-dashboard/index.html'])assert.match(await read(file),/noindex/);
+console.log('Checked '+files.length+' public files, '+urls.length+' canonical URLs, '+guides.length+' full RSS items, navigation, schema, fonts, ownership and ads.');

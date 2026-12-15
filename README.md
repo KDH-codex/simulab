@@ -1,4 +1,12 @@
-# 이번주 축제
+# 이자랩
+
+<https://simulab.kr/>에서 두 금리의 월별 비용과 만기 금액을 비교한다. [주제 선정 근거와 운영 프롬프트](docs/interest-operations.md)에 실험과 반복 관리 절차를 기록했다.
+
+Node 22 이상에서 `npm ci`, `npm test`, `npm run build`, `node scripts/check-public.mjs` 순서로 검증한다. `npm run preview`는 http://127.0.0.1:4180 에서 공개용 결과를 제공한다. 배포 후 `npm run monitor -- --match`로 운영 서버를 확인한다.
+
+페이지와 원문은 `interest/pages.mjs`, `interest/guides.mjs`, 계산과 화면은 `interest/public/`에 있다. GitHub main → Cloudflare 배포는 `scripts/build-site.mjs`가 생성한 `dist/`만 사용한다. 과거 정적 HTML과 루트 사이트맵은 보관 자료이며 개발 서버나 배포 루트로 쓰지 않는다. 구서비스 테스트는 `npm run test:archive`로 분리했다.
+
+## 이전 서비스 운영 기록 · 이번주 축제
 
 축제·행사를 지역·날짜·테마로 살펴보는 정적 웹사이트다. 운영 주소는 <https://simulab.kr/>다.
 
