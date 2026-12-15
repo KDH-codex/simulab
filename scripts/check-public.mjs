@@ -8,6 +8,9 @@ import {guides} from '../interest/guides.mjs';
 
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const read=file=>readFile(path.join(root,file),'utf8');
+const config=JSON.parse(await readFile(new URL('../wrangler.json',import.meta.url),'utf8'));
+assert.equal(config.assets.not_found_handling,'404-page');
+assert.ok((await read('404.html')).includes('이자랩 홈으로'));
 const fileFor=route=>route.endsWith('/')?route+'index.html':path.extname(route)?route:route+'.html';
 const files=(await readdir(root,{recursive:true,withFileTypes:true})).filter(ent=>ent.isFile()).map(ent=>path.relative(root,path.join(ent.parentPath,ent.name)).replaceAll('\\','/'));
 const parse=async file=>new JSDOM(await read(file),{contentType:'application/xml'}).window.document;

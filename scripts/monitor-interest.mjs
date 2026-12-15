@@ -11,9 +11,12 @@ async function verify(route,expected=200){
   try{
     const response=await fetch(origin+route,{redirect:'manual',cache:'no-cache',signal:AbortSignal.timeout(15000)});
     if(response.status!==expected)throw Error('HTTP '+response.status);
-    if(expected===404)return;
     const data=Buffer.from(await response.arrayBuffer());
     const text=normalize(data);
+    if(expected===404){
+      if(!text.includes('페이지를 찾을 수 없습니다')||!text.includes('noindex,follow')||!text.includes('href="/"'))throw Error('Missing retired-page guidance');
+      return;
+    }
     if(route==='/api/home-visits'){
       const {date,visits,totalVisits}=JSON.parse(text);
       if(!Number.isInteger(visits)||!(totalVisits>=visits))throw Error('Invalid count');
