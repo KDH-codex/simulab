@@ -23,7 +23,7 @@ export function home(ver){
  const vids=[['jlGe5XDbwGE',0,'제5차 국가철도망 계획안을 한 번에'],['6H7K7HqekSM',0,'고양에 들어오는 철도 전체'],['p9eJO-LEMMM',0,'왜 다 부천 대장으로 모일까'],['K0UDPC0nWa8',0,'철도지하화 12곳, 어디가 덮일까']];
  const body=`
 <section class="hero" id="hero"><div class="stage" id="stage" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="/img/hero-m.webp"><img class="poster" src="/img/hero.webp" alt="" fetchpriority="high"></picture><canvas id="map3d"></canvas><div class="pins" id="pins"></div></div>
-<div class="wrap hero-in"><div class="hero-t"><h1>그 노선, 원래<br>언제 열리기로<br>했나요?</h1><p>전국 16개 철도 노선의 처음 목표와 지금 목표를 나란히 놓고, 밀린 이유를 출처와 함께 적습니다.</p></div>
+<div class="wrap hero-in"><div class="hero-t"><h1>그 노선, 원래<br>언제 열리기로<br>했나요?</h1><p>전국 ${lines.length}개 철도 노선의 처음 목표와 지금 목표를 나란히 놓고, 밀린 이유를 출처와 함께 적습니다.</p></div>
 <div class="readout" id="readout" style="--c:${first.color}"><div class="ro-h"><b id="ro-name">${first.name}</b><span id="ro-route">${first.route}</span></div>
 <dl><div><dt>처음 목표</dt><dd id="ro-from">${flap('',first.goals[0].txt,'dim')}</dd></div><div><dt>지금 목표</dt><dd id="ro-to">${flap(first.goals[0].txt,first.now.big)}</dd></div></dl>
 <p class="ro-s"><strong id="ro-slip" class="late">${slip(first).label}</strong><span id="ro-lede">${first.why[0][0]}</span></p>
@@ -50,7 +50,7 @@ export function home(ver){
 <div class="cta rv"><p><b>3D로보는세상</b> 바뀐 개통일을 3D 지도로 풀어 드립니다.</p><a class="btn amber" href="${sub(1)}" target="_blank" rel="noopener"><span>유튜브 구독하기</span>${ico.arrow}</a></div></div></section>
 
 <section class="sec trust"><div class="wrap two"><div class="side">${H('숫자마다<br>출처를 붙입니다')}</div><div class="rules"><div class="rv"><h3>먼저 기관 자료를 찾습니다</h3><p>국토교통부, 서울시, 국가철도공단이 낸 자료를 우선합니다. 언론 보도로만 확인한 목표에는 “보도로 확인”이라고 적습니다.</p></div><div class="rv"><h3>전망과 목표를 섞지 않습니다</h3><p>기관이 약속한 날짜와 “그쯤 될 것”이라는 설명을 따로 표시합니다. 날짜가 없으면 “미정”으로 둡니다.</p></div><div class="rv"><h3>지난 목표를 지우지 않습니다</h3><p>틀린 내용을 고칠 때도 언제 무엇을 바꿨는지 남깁니다. 잘못된 곳을 보시면 알려 주세요.</p></div><p class="rv"><a class="tl" href="/method/">확인 방법 자세히${ico.arrow}</a> <a class="tl" href="/contact/">오류 제보${ico.arrow}</a></p></div></div></section>`;
- return page({path:'/',title:'철도 개통, 원래 언제였나 | 시뮬랩 개통 추적',desc:`GTX-A·B·C, 신안산선, 위례선 트램 등 16개 노선의 처음 개통 목표와 지금 목표, 밀린 이유를 출처와 함께 비교합니다. ${koDate(checked)} 점검.`,body,dark:true,cls:'home',ver,og:'home',
+ return page({path:'/',title:'철도 개통, 원래 언제였나 | 시뮬랩 개통 추적',desc:`GTX-A·B·C, 신안산선, 위례선 트램 등 ${lines.length}개 노선의 처음 개통 목표와 지금 목표, 밀린 이유를 출처와 함께 비교합니다. ${koDate(checked)} 점검.`,body,dark:true,cls:'home',ver,og:'home',
   ld:[{'@context':'https://schema.org','@type':'WebSite',name:site.name,url:site.origin+'/',inLanguage:'ko'},{'@context':'https://schema.org','@type':'Organization',name:'3D로보는세상',url:site.origin+'/about/',sameAs:[site.yt]}],
   head:`<link rel="modulepreload" href="/js/hero.js?v=${ver.hero}"><script>window.HERO='/js/hero.js?v=${ver.hero}';window.HD='/data/hero.json?v=${ver.data}'</script>`.replace(/<link rel="modulepreload"[^>]+>/,'')})}
 

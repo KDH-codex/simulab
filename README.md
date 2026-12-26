@@ -6,7 +6,7 @@
 
 | 위치 | 내용 |
 |---|---|
-| `site/data/lines.mjs` | 노선 16개의 목표, 사건, 이유, 다음 일정 |
+| `site/data/lines.mjs` | 노선 17개의 목표, 사건, 이유, 다음 일정 |
 | `site/data/sources.mjs` | 모든 출처. 본문은 출처 이름표(키)로 연결 |
 | `site/data/plans.mjs` | 국가철도망, 광역교통, 철도지하화, 고양 페이지 |
 | `site/data/geo.json` | 노선 좌표. `tools/geo/` 로 만듦 |

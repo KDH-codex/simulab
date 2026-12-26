@@ -10,7 +10,7 @@ export const ico={
  pause:'<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke-width="3"/></svg>',
  close:'<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>'};
 const mark='<svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 27.5h26M4 27.5h26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M17 27V6" stroke="currentColor" stroke-width="3"/><rect x="10.5" y="2" width="13" height="19" rx="6.5" fill="currentColor"/><circle cx="17" cy="7.8" r="3.1" fill="#ffb61e"/><circle cx="17" cy="15.2" r="3.1" fill="#1fa97a"/></svg>';
-const nav=[['/#board','노선 16개'],['/plans/rail5/','철도 계획'],['/regions/goyang/','고양'],['/changes/','바뀐 것'],['/method/','확인 방법']];
+const nav=[['/#board',`노선 ${lines.length}개`],['/plans/rail5/','철도 계획'],['/regions/goyang/','고양'],['/changes/','바뀐 것'],['/method/','확인 방법']];
 export function page({path,title,desc,body,dark=false,ld=[],head='',noindex=false,cls='',ver,og}){
  const full=path==='/'?title:`${title} | ${site.name}`;const url=site.origin+path;const img=`${site.origin}/og/${og||'home'}.jpg`;
  return `<!doctype html>

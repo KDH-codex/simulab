@@ -45,7 +45,7 @@ const draw=()=>{const q=norm(fq.value);sel=-1;if(!idx){fr.innerHTML='<p>목록�
  const by=Object.fromEntries(idx.lines.map(l=>[l.id,l]));const item=(l,s)=>`<a href="/lines/${l.id}/" style="--c:${l.color}"><i></i><span><b>${esc(s||l.name)}</b></span><strong>${esc(l.now)}</strong><small>${s?esc(l.name)+' · ':''}${esc(l.route)}</small></a>`;
  if(!q){fr.innerHTML='<p>역 이름이나 노선 이름을 적으세요. 많이 찾는 노선입니다.</p>'+['gtx-a','sinansan','wirye-tram','goyang-eunpyeong'].map(k=>item(by[k])).join('');return}
  const L=idx.lines.filter(l=>norm(l.name+l.full).includes(q)).map(l=>item(l)),S=idx.stations.filter(([n])=>norm(n).includes(q)).sort((a,b)=>norm(a[0]).indexOf(q)-norm(b[0]).indexOf(q)).slice(0,14).flatMap(([n,ids])=>ids.map(i=>item(by[i],n)));
- fr.innerHTML=[...L,...S].join('')||`<p>“${esc(fq.value)}”은 추적 중인 16개 노선에 없습니다. 이미 개통한 역이나 다른 노선일 수 있습니다.</p>`};
+ fr.innerHTML=[...L,...S].join('')||`<p>“${esc(fq.value)}”은 추적 중인 ${idx.lines.length}개 노선에 없습니다. 이미 개통한 역이나 다른 노선일 수 있습니다.</p>`};
 const open=async()=>{menu(false);dlg.showModal();fq.value='';draw();fq.focus();if(!idx){try{idx=await(await fetch('/data/find.json')).json()}catch{fr.innerHTML='<p>목록을 불러오지 못했습니다. 연결을 확인한 뒤 다시 열어 주세요.</p>';return}draw()}};
 $$('[data-find]').forEach(b=>b.addEventListener('click',open));fq.addEventListener('input',draw);dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 fq.addEventListener('keydown',e=>{const a=$$('a',fr);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('sel',i===sel));a[sel]?.scrollIntoView({block:'nearest'})}if(e.key==='Enter'){e.preventDefault();(a[sel]||a[0])?.click()}});

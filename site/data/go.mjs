@@ -9,7 +9,7 @@ export const go={
  jiha:{to:'/plans/underground/',video:'철도지하화 편'},
  seobu:{to:'/lines/seobu/',video:'서부선 편 (준비)'},
  sinansan:{to:'/lines/sinansan/',video:'신안산선 편 (준비)'},
- wirye:{to:'/plans/rail5/',video:'위례신사선 편 (준비)'},
+ wirye:{to:'/lines/wirye-sinsa/',video:'위례신사선 편 (준비)'},
  samsung:{to:'/lines/gtx-a/',video:'GTX 삼성역 편 (준비)'},
  gosi:{to:'/plans/rail5/',video:'철도망 고시 비교편 (준비)'},
  monthly:{to:'/changes/',video:'이번 달 바뀐 개통일 (준비)'},
