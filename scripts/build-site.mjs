@@ -1,7 +1,7 @@
 // 사이트 전체를 dist/ 로 만든다. 외부 패키지가 없어도 돌아간다. (3D 묶음은 npm run hero 로 미리 만든다)
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('..',import.meta.url)),S=path.join(root,'site'),D=path.join(root,'dist');
-const rd=p=>fs.readFileSync(path.join(S,p),'utf8'),h=(...s)=>crypto.createHash('sha256').update(s.join('')).digest('hex').slice(0,10);
+const rd=p=>fs.readFileSync(path.join(S,p),'utf8').replace(/\r\n/g,'\n'),h=(...s)=>crypto.createHash('sha256').update(s.join('')).digest('hex').slice(0,10);
 const wr=(p,s)=>{const f=path.join(D,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,s)};
 const u=await import('../site/lib/util.mjs'),m=await import('../site/lib/map.mjs'),pg=await import('../site/lib/pages.mjs'),{plans}=await import('../site/data/plans.mjs'),{site}=await import('../site/lib/ui.mjs');
 fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});fs.cpSync(path.join(S,'static'),D,{recursive:true});
