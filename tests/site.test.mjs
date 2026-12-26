@@ -12,3 +12,13 @@ test('애드센스와 네이버 확인 파일이 그대로 있다',()=>{assert.m
 test('승인 전에는 광고 코드를 내보내지 않는다',()=>{for(const[f,t]of html)assert.doesNotMatch(t,/adsbygoogle/,f)});
 test('개인 메일과 비밀 값이 없다',()=>{for(const[f,t]of html){const m=[...t.matchAll(/[\w.]+@gmail\.com/g)].map(x=>x[0]);assert.ok(m.every(x=>x==='simulcalcall@gmail.com'),f);assert.doesNotMatch(t,/AIza|sk-[a-z]/,f)}});
 test('worker 는 확인 파일 주소를 넘겨 주고 예전 저장소 이름을 유지한다',async()=>{const w=await import('../worker/index.mjs');assert.ok(w.HomeVisitCounter);const env={ASSETS:{fetch:r=>new Response(new URL(r.url).pathname)}};const g=async p=>w.default.fetch(new Request('https://simulab.kr'+p),env);assert.equal(await(await g('/naver600f1685b4bb1a22e32ec0f968c5989b.html')).text(),'/naver600f1685b4bb1a22e32ec0f968c5989b');assert.equal((await g('/api/home-visits')).status,404)});
+test('짧은 주소는 있는 페이지로 보내고, 사람이 누른 것만 센다',async()=>{const w=await import('../worker/index.mjs'),{go}=await import('../site/data/go.mjs');const hits=[],jobs=[];let broken=false;const env={HOME_VISITS:{idFromName:x=>x,get:()=>({fetch:async u=>{if(broken)throw Error('x');hits.push(new URL(u).searchParams.get('name'));return new Response(null,{status:204})}})}},ctx={waitUntil:p=>jobs.push(p)};
+ const UA='Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36 KAKAOTALK/11.0';const g=(p,h={},method='GET')=>w.default.fetch(new Request('https://simulab.kr'+p,{method,headers:{'User-Agent':UA,...h}}),env,ctx);
+ for(const[n,v]of Object.entries(go)){assert.match(n,/^[a-z0-9-]+$/);assert.ok(!n.startsWith('stats'));assert.ok(has(v.to),n);const r=await g('/go/'+n);assert.equal(r.status,302);assert.equal(r.headers.get('location'),'https://simulab.kr'+v.to);assert.equal(r.headers.get('cache-control'),'no-store')}
+ await Promise.all(jobs);assert.deepEqual(hits,Object.keys(go));
+ await g('/go/Goyang/');assert.equal(hits.pop(),'goyang');const n=hits.length;
+ for(const h of [{'User-Agent':'Mozilla/5.0 (compatible; Googlebot/2.1)'},{'User-Agent':'kakaotalk-scrap/1.0; +https://devtalk.kakao.com/'},{'Sec-Purpose':'prefetch'}])assert.equal((await g('/go/goyang',h)).status,302);await g('/go/goyang',{},'HEAD');assert.equal(hits.length,n);
+ for(const p of ['/go/nope','/go/constructor','/go/'])assert.equal((await g(p)).headers.get('location'),'https://simulab.kr/');assert.equal(hits.length,n);
+ broken=true;assert.equal((await g('/go/goyang')).status,302);await Promise.all(jobs);
+ assert.equal((await g('/go/stats.json')).status,403);assert.equal((await g('/go/stats.json',{'X-Stats-Key':'wrong'})).status,403);const s=await g('/go/stats');assert.equal(s.status,200);assert.match(s.headers.get('x-robots-tag'),/noindex/);
+ assert.equal(w.kstDay(Date.parse('2026-12-26T15:00:00Z')),'2026-12-27')});

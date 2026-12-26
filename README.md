@@ -13,7 +13,7 @@
 | `site/lib/` | 화면 틀, 지도, 단면 그림 |
 | `site/src/` | CSS, 동작, 첫 화면 3D 지도 원본 |
 | `site/static/` | 글꼴, 그림, 3D 묶음(`js/hero.js`) |
-| `worker/index.mjs` | 네이버 확인 파일과 `/api` 처리 |
+| `worker/index.mjs` | 네이버 확인 파일, `/api`, 짧은 주소 `/go/<이름>`과 클릭 수 처리. 주소 목록은 `site/data/go.mjs`, 보는 화면은 `/go/stats` |
 
 ## 개통일이 바뀌었을 때
 

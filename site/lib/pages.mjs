@@ -128,6 +128,7 @@ export function docs(ver){return{
 <p class="lede">회원 가입이 없고 이름, 전화번호, 주소를 입력받지 않습니다.</p>
 <h2>이 기기에만 저장하는 정보</h2><p>“내 노선”과 마지막 방문 날짜를 브라우저 저장소에 둡니다. 서버로 보내지 않습니다. 브라우저에서 사이트 데이터를 지우면 사라집니다.</p>
 <h2>접속 기록</h2><p>사이트는 Cloudflare를 통해 제공됩니다. 보안과 전송을 위해 IP 주소, 접속 시각, 브라우저 종류 같은 기술 정보가 처리될 수 있습니다. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare 개인정보처리방침</a></p>
+<h2>영상 설명란의 짧은 주소</h2><p>simulab.kr/go/로 시작하는 주소를 누르면 어느 주소가 며칠에 몇 번 눌렸는지만 셉니다. 누른 사람의 IP 주소나 브라우저 정보는 이 기록에 남기지 않고, 쿠키도 쓰지 않습니다.</p>
 <h2>유튜브 영상</h2><p>영상은 재생 버튼을 누른 뒤에만 YouTube에서 불러옵니다. 재생하면 Google이 쿠키와 시청 정보를 처리할 수 있습니다.</p>
 <h2>광고</h2><p>지금은 광고 코드를 실행하지 않습니다. 앞으로 Google AdSense 광고를 실으면 Google을 포함한 제3자 광고 사업자가 쿠키를 사용해 이전 방문 기록에 따른 광고를 보여 줄 수 있습니다. <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있고, <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener">Google이 정보를 사용하는 방식</a>에서 자세한 내용을 볼 수 있습니다. 광고를 시작하면 이 문서에 날짜를 적습니다.</p>
 <h2>메일 문의</h2><p>보내신 메일 주소와 내용은 답변과 정정에만 쓰고, 처리가 끝나면 1년 안에 지웁니다.</p>

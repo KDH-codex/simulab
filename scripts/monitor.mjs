@@ -6,5 +6,6 @@ if(process.argv.includes('--sources')){const L=Object.entries(sources);let warn=
 else{const pages=[...fs.readFileSync(D+'sitemap.xml','utf8').matchAll(/simulab\.kr(\/[^<]*)</g)].map(m=>m[1]);
  await Promise.all(pages.map(async p=>{const r=await get(O+p),t=await r.text();if(r.status!==200)return fail(`${p} ${r.status}`);const want=fs.readFileSync(path.join(D,p,'index.html'),'utf8');const n=x=>x.match(/<title>.*?<\/title>/)?.[0]+x.match(/style\.css\?v=\w+/)?.[0]+x.match(/app\.js\?v=\w+/)?.[0];if(n(t)!==n(want))fail(`${p} 이 빌드와 다름`)}));
  for(const f of ['/ads.txt','/robots.txt','/feed.xml','/sitemap.xml','/data/hero.json','/naver600f1685b4bb1a22e32ec0f968c5989b.html']){const r=await get(O+f,{redirect:'manual'}),t=await r.text();if(r.status!==200)fail(`${f} ${r.status}`);else if(!/sitemap|feed/.test(f)&&!t.replace(/\r/g,'').includes(fs.readFileSync(D+f.slice(1),'utf8').replace(/\r/g,'').trim()))fail(`${f} 내용이 다름`)}
+ const {go}=await import('../site/data/go.mjs');await Promise.all(Object.entries(go).map(async([n,v])=>{const r=await get(O+'/go/'+n,{method:'HEAD',redirect:'manual'});if(r.status!==302||r.headers.get('location')!==O+v.to)fail(`/go/${n} ${r.status} ${r.headers.get('location')}`)}));
  const r=await get(O+'/tools/lotto-draw-sim/');if(r.status!==404)fail('옛 주소가 404 가 아님 '+r.status);console.log(`공개 페이지 ${pages.length}개 확인`)}
 process.exitCode=bad?1:0;
