@@ -1,0 +1,33 @@
+name: 사이트 점검
+on:
+  schedule:
+    - cron: '37 23 * * *' # 한국 시간 08:37
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm test
+      - run: npm run test:screen
+      - name: 공개 사이트가 저장소와 같은지 확인
+        run: |
+          for n in 1 2 3 4; do
+            if npm run monitor; then exit 0; fi
+            [ "$n" = 4 ] && exit 1
+            sleep 60
+          done
+      - name: 출처 링크 확인 (일요일과 수동 실행)
+        run: |
+          if [ "$(date -u +%u)" = 7 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then npm run monitor -- --sources; fi

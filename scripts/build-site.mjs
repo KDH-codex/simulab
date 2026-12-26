@@ -1,53 +1,18 @@
-// Cloudflare deploys only this explicit publishing list. No legacy public trees.
-import {cp,readFile,mkdir,writeFile,lstat,rm,readdir} from 'node:fs/promises';
-import {fileURLToPath} from 'node:url';
-import path from 'node:path';
-import {createHash} from 'node:crypto';
-import {pages,origin} from '../interest/pages.mjs';
-import {escape as e} from '../interest/public/shared.js';
-const root=fileURLToPath(new URL('../',import.meta.url));
-const out=path.resolve(root,'dist');
-if(path.relative(root,out)!=='dist')throw Error('Unsafe destination');
-try{
-  if((await lstat(out)).isSymbolicLink())throw Error('Refusing symbolic link');
-  await rm(out,{recursive:true});
-}catch(err){if(err.code!=='ENOENT')throw err}
-async function emit(name,data){
-  const dest=path.join(out,name);
-  if(!dest.startsWith(out+path.sep))throw Error('Invalid path '+name);
-  await mkdir(path.dirname(dest),{recursive:true});
-  await writeFile(dest,data);
-}
-async function copy(source,dest=source){
-  await cp(path.join(root,source),path.join(out,dest),{recursive:true});
-}
-for(const item of ['admin/index.html','ads.txt','robots.txt','sw.js','tools/admin-dashboard','assets/css/common.css','assets/css/refresh.css','assets/css/admin.css',
-  ...['core-ui','site-settings','privacy','supabase-config','tracker'].map(s=>'assets/js/'+s+'.js'),
-  ...(await readdir(root)).filter(f=>/^naver[a-f0-9]+\.html$/.test(f))]) await copy(item);
-const base='interest/public/';
-const hash=createHash('sha256');
-for(const file of ['app.js','engine.js','shared.js','results.js','style.css','rate.webp','share.jpg','icon-192.png','icon-512.png','mark.svg','favicon.ico']){
-  const data=await readFile(path.join(root,base,file));
-  hash.update(data);
-  await emit(({ 'mark.svg':'favicon.svg','favicon.ico':'favicon.ico' })[file]??'lab/'+file,data);
-}
-await copy('assets/js/festival-home-visits.js','lab/visits.js');
-await copy('assets/fonts/festival/pretendard-1.3.9','lab/fonts');
-const fontCSS=await readFile(path.join(root,'assets/css/festival-fonts.css'),'utf8');
-await emit('lab/font.css',fontCSS.slice(fontCSS.indexOf('/*')).replaceAll('/assets/fonts/festival/pretendard-1.3.9/','/lab/fonts/').replaceAll('Festival Pretendard','Pretendard'));
-await emit('manifest.json',JSON.stringify({name:'이자랩 금리 비교 계산기',short_name:'이자랩',lang:'ko',display:'standalone',start_url:'/',background_color:'#f6f8fc',theme_color:'#ffffff',icons:[192,512].map(n=>({src:'/lab/icon-'+n+'.png',sizes:n+'x'+n,type:'image/png'}))}));
-const rev=hash.digest('hex').slice(0,12);
-for(const {path:route,html} of pages){
-  const target=route.endsWith('/')?route+'index.html':route.startsWith('/legal/')?route+'.html':route;
-  await emit(target,html.replaceAll('/lab/app.js','/lab/app.js?v='+rev).replaceAll('/lab/style.css','/lab/style.css?v='+rev));
-}
-const index=pages.filter(p=>!p.hidden);
-await emit('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${index.map(p=>'<url><loc>'+origin+p.path+'</loc></url>').join('\n')}
-</urlset>\n`);
-await emit('rss.xml',`<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>이자랩 이자 가이드</title><link>${origin}/guides/</link><description>월별 예시로 검산하는 대출과 예적금 이자</description><language>ko-KR</language>
-${index.filter(p=>p.article).map(p=>`<item><title>${e(p.title)}</title><link>${origin+p.path}</link><guid>${origin+p.path}</guid><description><![CDATA[${p.article.replaceAll('href="/','href="'+origin+'/')}]]></description></item>`).join('\n')}</channel></rss>`);
-await emit('_headers','/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/lab/*.js\n  Cache-Control: no-cache\n/lab/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n');
-console.log('이자랩 · '+index.length+' indexable URLs · '+rev);
+// 사이트 전체를 dist/ 로 만든다. 외부 패키지가 없어도 돌아간다. (3D 묶음은 npm run hero 로 미리 만든다)
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('..',import.meta.url)),S=path.join(root,'site'),D=path.join(root,'dist');
+const rd=p=>fs.readFileSync(path.join(S,p),'utf8'),h=(...s)=>crypto.createHash('sha256').update(s.join('')).digest('hex').slice(0,10);
+const wr=(p,s)=>{const f=path.join(D,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,s)};
+const u=await import('../site/lib/util.mjs'),m=await import('../site/lib/map.mjs'),pg=await import('../site/lib/pages.mjs'),{plans}=await import('../site/data/plans.mjs'),{site}=await import('../site/lib/ui.mjs');
+fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});fs.cpSync(path.join(S,'static'),D,{recursive:true});
+const css=(rd('src/pretendard.css')+rd('src/style.css')).replace(/\/\*[^*]*\*\//g,'').replace(/\n+/g,'\n'),app=rd('src/app.js'),hero=rd('static/js/hero.js'),hd=JSON.stringify(m.heroData());
+wr('css/style.css',css);wr('js/app.js',app);wr('data/hero.json',hd);
+wr('data/find.json',JSON.stringify({lines:u.lines.map(l=>({id:l.id,name:l.name,full:l.full,color:l.color,route:l.route,now:l.now.big})),stations:m.stationIndex()}));
+const ver={css:h(css),app:h(app),hero:h(hero),data:h(hd)};
+const pages={'/':pg.home(ver),'/changes/':pg.changesPage(ver),...pg.docs(ver)};for(const l of u.lines)pages[`/lines/${l.id}/`]=pg.line(l,ver);for(const k in plans)pages[plans[k].path]=pg.plan(k,ver);
+for(const p in pages)wr(p+'index.html',pages[p]);wr('404.html',pg.notFound(ver));wr('feed.xml',pg.feed());
+const stable=new Set(['/about/','/method/','/contact/','/privacy/']);
+wr('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.keys(pages).map(p=>`<url><loc>${site.origin}${p}</loc>${stable.has(p)?'':`<lastmod>${u.checked}</lastmod>`}</url>`).join('')}</urlset>\n`);
+wr('robots.txt',`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${site.origin}/sitemap.xml\n`);
+for(const f of ['ads.txt','naver600f1685b4bb1a22e32ec0f968c5989b.html'])fs.copyFileSync(path.join(root,f),path.join(D,f));
+console.log(`페이지 ${Object.keys(pages).length}개, 출처 ${u.used.size}개, 추적 노선 ${u.lines.length}개`);
