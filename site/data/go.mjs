@@ -12,6 +12,9 @@ export const go={
  wirye:{to:'/lines/wirye-sinsa/',video:'위례신사선 편 (준비)'},
  samsung:{to:'/lines/gtx-a/',video:'GTX 삼성역 편 (준비)'},
  gosi:{to:'/plans/rail5/',video:'철도망 고시 비교편 (준비)'},
+ tram:{to:'/lines/wirye-tram/',video:'위례 트램 편 (준비)'},
+ ktx:{to:'/lines/incheon-ktx/',video:'인천·수원발 KTX 편 (준비)'},
+ bujeon:{to:'/lines/bujeon-masan/',video:'부전마산선 편 (준비)'},
  monthly:{to:'/changes/',video:'이번 달 바뀐 개통일 (준비)'},
 };
 // 통계 화면 열쇠의 SHA-256. 열쇠 자체는 저장소에 두지 않는다.
